@@ -98,7 +98,8 @@ function saveConfig(config: Config) {
 
 function isAdmin(discordId: string): AdminUser | null {
   const config = loadConfig();
-  return config.admins.find((a) => a.discordId === discordId) || null;
+  const trimmedId = discordId.trim();
+  return config.admins.find((a) => a.discordId === trimmedId) || null;
 }
 
 export const handleGetConfig: RequestHandler = (req, res) => {
@@ -108,10 +109,11 @@ export const handleGetConfig: RequestHandler = (req, res) => {
   }
 
   try {
-    const discordId = Buffer.from(token, "base64").toString("utf-8");
+    const discordId = Buffer.from(token, "base64").toString("utf-8").trim();
     const admin = isAdmin(discordId);
-    
+
     if (!admin) {
+      console.error(`Admin check failed for Discord ID: "${discordId}"`);
       return res.status(403).json({ error: "Not an admin" });
     }
 

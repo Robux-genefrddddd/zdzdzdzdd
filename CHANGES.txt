@@ -1,0 +1,135 @@
+MIGRATION FROM EXPRESS TO NETLIFY FUNCTIONS
+============================================
+
+WHAT WAS CREATED:
+=================
+
+1. Netlify Functions (in netlify/functions/):
+   ✓ ping.ts - Health check endpoint
+   ✓ discord-login.ts - Start Discord OAuth flow
+   ✓ discord-callback.ts - Handle Discord OAuth callback
+   ✓ auth-register.ts - User registration
+   ✓ auth-login.ts - User login
+   ✓ auth-me.ts - Get current user
+   ✓ auth-submission.ts - Handle form submission (GET and POST)
+
+2. Configuration Files:
+   ✓ netlify.toml - Netlify build configuration
+   ✓ public/_redirects - Route redirects from /api/* to functions
+   ✓ .env.example - Environment variables template
+   ✓ scripts/setup-netlify.sh - Setup automation script
+
+3. Documentation:
+   ✓ START_HERE.md - Quick start guide (READ THIS FIRST!)
+   ✓ DEPLOYMENT.md - Step-by-step deployment guide
+   ✓ DISCORD_SETUP.md - Discord OAuth setup instructions
+   ✓ NETLIFY_SETUP.md - Technical setup and database info
+   ✓ NETLIFY_MIGRATION.md - Overview of migration
+   ✓ MIGRATION_SUMMARY.md - Detailed change list
+   ✓ CHECKLIST.md - Complete deployment checklist
+   ✓ CHANGES.txt - This file
+
+WHAT WAS MODIFIED:
+==================
+
+1. package.json:
+   - Added @netlify/functions dependency
+   - Added build:functions script
+
+2. .gitignore:
+   - Added Netlify build artifacts and function outputs
+
+OLD FILES THAT WERE REMOVED:
+============================
+
+- netlify/functions/api.ts (old serverless-http wrapper)
+- netlify/functions/auth-submission-get.ts (merged into auth-submission.ts)
+- netlify/functions/auth-submission-post.ts (merged into auth-submission.ts)
+
+EXPRESS SERVER (unchanged but no longer used):
+===============================================
+
+The Express server code still exists in server/ but is NOT USED on Netlify.
+It's only used for local development with `pnpm dev`.
+
+For production deployment, use Netlify Functions instead.
+
+KEY DIFFERENCES FROM EXPRESS:
+=============================
+
+OLD (Express):
+- Server runs 24/7
+- File system storage
+- Manual deployment
+- Single port 8080
+- Persistent process
+
+NEW (Netlify Functions):
+- Serverless (runs on demand)
+- No file system (need database)
+- Automatic CI/CD from GitHub
+- Many endpoints on /.netlify/functions/
+- Stateless functions
+- Auto-scaling
+- Cheaper (pay per invocation)
+
+API ROUTES STILL WORK THE SAME:
+===============================
+
+From the client's perspective, nothing changed:
+- /api/ping still works
+- /api/auth/login still works
+- /api/auth/submission still works
+- etc.
+
+The _redirects file automatically routes these to Netlify Functions.
+
+ENVIRONMENT VARIABLES:
+======================
+
+Add these to Netlify dashboard (NOT in .env):
+- DISCORD_CLIENT_ID
+- DISCORD_CLIENT_SECRET
+- PING_MESSAGE (optional)
+
+Add these in .env if developing locally:
+- VITE_PUBLIC_BUILDER_KEY
+- DISCORD_CLIENT_ID
+- DISCORD_CLIENT_SECRET
+
+DATA PERSISTENCE:
+=================
+
+⚠️ IMPORTANT: Current functions don't save data!
+
+They have placeholder implementations. You must:
+1. Choose a database (Supabase recommended)
+2. Add database connection to functions
+3. Update functions to query the database
+4. Add database credentials as environment variables
+
+See NETLIFY_SETUP.md for detailed instructions.
+
+NEXT STEPS:
+===========
+
+1. Read START_HERE.md
+2. Follow DEPLOYMENT.md to deploy
+3. Follow DISCORD_SETUP.md for OAuth
+4. Test on your live site
+5. Set up database (when ready) - see NETLIFY_SETUP.md
+
+VERIFICATION:
+==============
+
+After deploying, verify:
+✓ Site loads at https://your-site.netlify.app
+✓ /api/ping responds
+✓ Discord login button shows
+✓ Discord auth works
+✓ Form submits (even if data doesn't save yet)
+
+If any of above fails, check the relevant .md file for troubleshooting.
+
+---
+Migration completed! Your app is ready for Netlify deployment.

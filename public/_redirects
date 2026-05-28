@@ -1,0 +1,11 @@
+# API redirects to Netlify Functions
+/api/ping                      /.netlify/functions/ping   200
+/api/auth/discord/login        /.netlify/functions/discord-login   200
+/api/auth/discord/callback     /.netlify/functions/discord-callback   200
+/api/auth/register             /.netlify/functions/auth-register   200
+/api/auth/login                /.netlify/functions/auth-login   200
+/api/auth/me                   /.netlify/functions/auth-me   200
+/api/auth/submission           /.netlify/functions/auth-submission   200
+
+# SPA fallback
+/*                             /index.html   200

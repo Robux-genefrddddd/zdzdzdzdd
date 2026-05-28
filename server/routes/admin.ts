@@ -98,8 +98,14 @@ function saveConfig(config: Config) {
 
 function isAdmin(discordId: string): AdminUser | null {
   const config = loadConfig();
-  const trimmedId = discordId.trim();
-  return config.admins.find((a) => a.discordId === trimmedId) || null;
+  const trimmedId = discordId.trim().toLowerCase();
+  return (
+    config.admins.find(
+      (a) =>
+        a.discordId.toLowerCase() === trimmedId ||
+        a.username.toLowerCase() === trimmedId
+    ) || null
+  );
 }
 
 export const handleGetConfig: RequestHandler = (req, res) => {

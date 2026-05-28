@@ -6,6 +6,7 @@
 /api/auth/login                /.netlify/functions/auth-login   200
 /api/auth/me                   /.netlify/functions/auth-me   200
 /api/auth/submission           /.netlify/functions/auth-submission   200
+/api/admin/*                   /.netlify/functions/admin   200
 
 # SPA fallback
 /*                             /index.html   200
